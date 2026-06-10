@@ -1,0 +1,39 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+dist-ssr
+.output
+.nitro
+.vinxi
+.wrangler
+*.tsbuildinfo
+
+# Framework / tooling caches
+.tanstack
+__unconfig*
+.cta.json
+.cache
+todos.json
+
+# Env files (keep secrets out of git)
+.env
+.env.*
+*.local
+
+# Editor / IDE settings (personal, not project)
+.vscode/
+.idea/
+*.swp
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
