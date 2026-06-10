@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProgramSpecificAnalysisRouteImport } from './routes/program-specific-analysis'
+import { Route as OverallImpactRouteImport } from './routes/overall-impact'
 import { Route as LocationSpecificStatsRouteImport } from './routes/location-specific-stats'
 import { Route as GdpWaypointAnalysisRouteImport } from './routes/gdp-waypoint-analysis'
 import { Route as GdpSectorAnalysisRouteImport } from './routes/gdp-sector-analysis'
@@ -29,6 +30,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const ProgramSpecificAnalysisRoute = ProgramSpecificAnalysisRouteImport.update({
   id: '/program-specific-analysis',
   path: '/program-specific-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OverallImpactRoute = OverallImpactRouteImport.update({
+  id: '/overall-impact',
+  path: '/overall-impact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocationSpecificStatsRoute = LocationSpecificStatsRouteImport.update({
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/gdp-sector-analysis': typeof GdpSectorAnalysisRoute
   '/gdp-waypoint-analysis': typeof GdpWaypointAnalysisRoute
   '/location-specific-stats': typeof LocationSpecificStatsRoute
+  '/overall-impact': typeof OverallImpactRoute
   '/program-specific-analysis': typeof ProgramSpecificAnalysisRoute
 }
 export interface FileRoutesByTo {
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/gdp-sector-analysis': typeof GdpSectorAnalysisRoute
   '/gdp-waypoint-analysis': typeof GdpWaypointAnalysisRoute
   '/location-specific-stats': typeof LocationSpecificStatsRoute
+  '/overall-impact': typeof OverallImpactRoute
   '/program-specific-analysis': typeof ProgramSpecificAnalysisRoute
 }
 export interface FileRoutesById {
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   '/gdp-sector-analysis': typeof GdpSectorAnalysisRoute
   '/gdp-waypoint-analysis': typeof GdpWaypointAnalysisRoute
   '/location-specific-stats': typeof LocationSpecificStatsRoute
+  '/overall-impact': typeof OverallImpactRoute
   '/program-specific-analysis': typeof ProgramSpecificAnalysisRoute
 }
 export interface FileRouteTypes {
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
     | '/gdp-sector-analysis'
     | '/gdp-waypoint-analysis'
     | '/location-specific-stats'
+    | '/overall-impact'
     | '/program-specific-analysis'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/gdp-sector-analysis'
     | '/gdp-waypoint-analysis'
     | '/location-specific-stats'
+    | '/overall-impact'
     | '/program-specific-analysis'
   id:
     | '__root__'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/gdp-sector-analysis'
     | '/gdp-waypoint-analysis'
     | '/location-specific-stats'
+    | '/overall-impact'
     | '/program-specific-analysis'
   fileRoutesById: FileRoutesById
 }
@@ -237,6 +249,7 @@ export interface RootRouteChildren {
   GdpSectorAnalysisRoute: typeof GdpSectorAnalysisRoute
   GdpWaypointAnalysisRoute: typeof GdpWaypointAnalysisRoute
   LocationSpecificStatsRoute: typeof LocationSpecificStatsRoute
+  OverallImpactRoute: typeof OverallImpactRoute
   ProgramSpecificAnalysisRoute: typeof ProgramSpecificAnalysisRoute
 }
 
@@ -247,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/program-specific-analysis'
       fullPath: '/program-specific-analysis'
       preLoaderRoute: typeof ProgramSpecificAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/overall-impact': {
+      id: '/overall-impact'
+      path: '/overall-impact'
+      fullPath: '/overall-impact'
+      preLoaderRoute: typeof OverallImpactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/location-specific-stats': {
@@ -373,6 +393,7 @@ const rootRouteChildren: RootRouteChildren = {
   GdpSectorAnalysisRoute: GdpSectorAnalysisRoute,
   GdpWaypointAnalysisRoute: GdpWaypointAnalysisRoute,
   LocationSpecificStatsRoute: LocationSpecificStatsRoute,
+  OverallImpactRoute: OverallImpactRoute,
   ProgramSpecificAnalysisRoute: ProgramSpecificAnalysisRoute,
 }
 export const routeTree = rootRouteImport

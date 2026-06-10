@@ -11,8 +11,8 @@ export default function Sidebar() {
 
   return (
     <aside className={`fixed inset-y-0 left-0 z-40 w-72 bg-surface overflow-y-auto border-r border-outline-variant transition-transform duration-300 ease-in-out flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-      {/* Header */}
-      <div className="p-6 flex items-center gap-4 border-b border-outline-variant">
+      {/* Header — links home to the landing page */}
+      <Link to="/" className="p-6 flex items-center gap-4 border-b border-outline-variant hover:bg-surface-container-high transition-colors">
         <div className="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center font-semibold text-sm">
           T
         </div>
@@ -20,11 +20,15 @@ export default function Sidebar() {
           <h1 className="text-xl font-semibold text-on-surface tracking-tight">Thailand GDP</h1>
           <p className="text-[11px] font-medium tracking-[-0.01em] text-on-surface-variant">Post-Ops Analysis</p>
         </div>
-      </div>
+      </Link>
 
       {/* Main Navigation */}
       <div className="flex-1 py-4 flex flex-col gap-1 px-2">
-        <Link to="/" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
+        <Link to="/" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }} activeOptions={{ exact: true }}>
+          <span className="material-symbols-outlined mr-3 text-lg">home</span>
+          Home &amp; Primer
+        </Link>
+        <Link to="/overall-impact" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>dashboard</span>
           Overall Impact & Compliance
         </Link>

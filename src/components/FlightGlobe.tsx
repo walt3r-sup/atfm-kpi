@@ -122,7 +122,7 @@ export interface FlightGlobeProps {
 export default function FlightGlobe({
   className = "",
   height = "74vh",
-  title = "Flight Network · Bangkok & beyond",
+  title = "Flight Network · Bangkok",
 }: FlightGlobeProps) {
   const mountRef = useRef<HTMLDivElement>(null)
   const [clock, setClock] = useState("Feb 18 · 00:00")
