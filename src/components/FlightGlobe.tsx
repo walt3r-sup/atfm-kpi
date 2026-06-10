@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import * as THREE from "three"
-import { AIRPORTS, FLIGHTS, BORDERS, FLIGHT_DATE } from "./FlightGlobe.data"
+import { AIRPORTS, FLIGHTS, BORDERS } from "./FlightGlobe.data"
 
 /* ------------------------------------------------------------------ *
  *  FlightGlobe — real flight data (2026-02-18) on a 3D globe.
@@ -125,7 +125,6 @@ export default function FlightGlobe({
   title = "Flight Network · Bangkok",
 }: FlightGlobeProps) {
   const mountRef = useRef<HTMLDivElement>(null)
-  const [clock, setClock] = useState("Feb 18 · 00:00")
   const [stats, setStats] = useState<{ used: number; airports: number } | null>(null)
   const pausedRef = useRef(false)
   const autoRef = useRef(true)
@@ -370,12 +369,10 @@ export default function FlightGlobe({
     ro.observe(mount)
 
     // ---- loop -------------------------------------------------------
-    const base = new Date(`${FLIGHT_DATE}T00:00:00`)
     let raf = 0
-    let lastLbl = ""
-    let simT = 0 // pausable replay clock (seconds into the day)
+    let simT = 0 // pausable replay clock (seconds into the day) — drives the arcs
     let lastNow = 0
-    let spinAngle = SPIN_MIN // current globe angle, driven by the clock
+    let spinAngle = SPIN_MIN // current globe angle, driven by the replay progress
     const tick = () => {
       const now = performance.now()
       const dt = lastNow ? (now - lastNow) / 1000 : 0
@@ -384,23 +381,11 @@ export default function FlightGlobe({
       const t = simT
       idle += 0.016
       if (autoRef.current) spinAngle = SPIN_MIN + (t / loopSpan) * (SPIN_MAX - SPIN_MIN)
-      qTime.setFromAxisAngle(yAxis, spinAngle) // angle tracks the time of day...
+      qTime.setFromAxisAngle(yAxis, spinAngle) // angle tracks replay progress...
       globe.quaternion.copy(qUser).multiply(qBase).multiply(qTime) // ...spin about polar axis, drag preserved
       if (!pausedRef.current) arcMat.uniforms.uTime.value = t
       ptMat.uniforms.uPulse.value = 1 + Math.sin(now * 0.003) * 0.12
       renderer.render(scene, camera)
-
-      const d = new Date(base.getTime() + Math.floor(t) * 1000)
-      const lbl =
-        d.toLocaleString("en-US", { month: "short", day: "2-digit" }) +
-        " · " +
-        String(d.getHours()).padStart(2, "0") +
-        ":" +
-        String(d.getMinutes()).padStart(2, "0")
-      if (lbl !== lastLbl) {
-        lastLbl = lbl
-        setClock(lbl)
-      }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -442,13 +427,8 @@ export default function FlightGlobe({
           {title}
         </div>
         <div style={{ fontSize: 11, color: "#5d7da8", marginTop: 6, letterSpacing: 2 }}>
-          {stats ? `${stats.used.toLocaleString()} FLIGHTS · ${stats.airports} AIRPORTS · ${FLIGHT_DATE}` : "…"}
+          {stats ? `${stats.used.toLocaleString()} FLIGHTS · ${stats.airports} AIRPORTS` : "…"}
         </div>
-      </div>
-
-      <div style={{ position: "absolute", top: 24, right: 26, textAlign: "right", pointerEvents: "none" }}>
-        <div style={{ fontSize: 28, fontWeight: 500, color: "#eaf3ff", lineHeight: 1 }}>{clock}</div>
-        <div style={{ fontSize: 10, color: "#5d7da8", letterSpacing: 2 }}>LOCAL CLOCK</div>
       </div>
 
       <div style={{ position: "absolute", bottom: 22, left: 26, display: "flex", gap: 10 }}>

@@ -26,7 +26,7 @@ export default function Sidebar() {
       <div className="flex-1 py-4 flex flex-col gap-1 px-2">
         <Link to="/" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }} activeOptions={{ exact: true }}>
           <span className="material-symbols-outlined mr-3 text-lg">home</span>
-          Home &amp; Primer
+          The FLOW
         </Link>
         <Link to="/overall-impact" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>dashboard</span>

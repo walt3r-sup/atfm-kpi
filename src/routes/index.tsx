@@ -63,7 +63,7 @@ function Landing() {
 
       {/* Globe hero tile */}
       <section className="max-w-[1280px] mx-auto px-6 md:px-8 pb-20">
-        <FlightGlobe height="68vh" title="One day over Thai airspace · 18 Feb 2026" />
+        <FlightGlobe height="68vh" title="One day over Thai airspace" />
         <p className="mt-4 text-center text-on-surface-variant text-[13px]">
           Every arc is a real flight from a single day. Drag to spin · scroll to zoom · watch a
           full day replay.
