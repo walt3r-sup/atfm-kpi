@@ -40,18 +40,18 @@ export default function TopBar() {
   const { toggle } = useSidebar()
 
   return (
-    <header className="sticky top-0 z-50 flex items-center justify-between w-full px-6 h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-700/40">
+    <header className="sticky top-0 z-50 flex items-center justify-between w-full px-6 h-16 bg-surface/80 backdrop-blur-xl border-b border-outline-variant">
       <div className="flex items-center gap-3">
         {/* Hamburger Toggle */}
         <button
           onClick={toggle}
-          className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors rounded-lg cursor-pointer active:scale-95 text-slate-500 dark:text-slate-400"
+          className="p-2 hover:bg-surface-container-high transition-colors rounded-md cursor-pointer active:scale-95 text-on-surface-variant"
           aria-label="Toggle Sidebar"
         >
           <span className="material-symbols-outlined text-[24px]">menu</span>
         </button>
         {/* Mobile brand */}
-        <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight md:hidden">ThaiOps</span>
+        <span className="text-lg font-semibold text-on-surface tracking-tight md:hidden">ThaiOps</span>
       </div>
 
       {/* Right: Actions */}
@@ -59,19 +59,19 @@ export default function TopBar() {
         {/* Theme Toggle */}
         <button
           onClick={cycleTheme}
-          className="group relative flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 cursor-pointer active:scale-95"
+          className="group relative flex items-center gap-2 px-3 py-1.5 rounded-md hover:bg-surface-container-high transition-all duration-200 cursor-pointer active:scale-95"
           title={`Theme: ${label}`}
         >
-          <span className="material-symbols-outlined text-[20px] text-slate-500 dark:text-slate-400 group-hover:text-secondary transition-colors">{icon}</span>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hidden sm:inline">{label}</span>
+          <span className="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">{icon}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant hidden sm:inline">{label}</span>
         </button>
 
-        <div className="w-px h-6 bg-slate-200 dark:bg-slate-700 mx-1"></div>
+        <div className="w-px h-6 bg-outline-variant mx-1"></div>
 
         {/* Notifications */}
-        <button className="relative p-2 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors rounded-lg cursor-pointer active:scale-95">
-          <span className="material-symbols-outlined text-[20px] text-slate-500 dark:text-slate-400">notifications</span>
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-white dark:ring-slate-900"></span>
+        <button className="relative p-2 hover:bg-surface-container-high transition-colors rounded-md cursor-pointer active:scale-95">
+          <span className="material-symbols-outlined text-[20px] text-on-surface-variant">notifications</span>
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-surface"></span>
         </button>
 
 

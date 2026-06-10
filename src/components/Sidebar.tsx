@@ -3,19 +3,19 @@ import { useSidebar } from './SidebarContext'
 
 export default function Sidebar() {
   const { isOpen } = useSidebar()
-  const inactiveClass = "group flex items-center px-4 py-2.5 cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-all duration-200 rounded-sm font-manrope text-[11px] font-semibold tracking-wide uppercase"
-  const activeClass = "group flex items-center px-4 py-2.5 cursor-pointer bg-white dark:bg-slate-900 text-teal-600 dark:text-teal-400 border-r-4 border-teal-600 rounded-sm shadow-sm font-manrope text-[11px] font-semibold tracking-wide uppercase"
+  const inactiveClass = "group flex items-center px-3 py-2 cursor-pointer text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-200 rounded-md text-[13px] font-medium tracking-[-0.01em]"
+  const activeClass = "group flex items-center px-3 py-2 cursor-pointer bg-primary text-on-primary transition-colors duration-200 rounded-md text-[13px] font-semibold tracking-[-0.01em]"
 
   return (
-    <aside className={`fixed inset-y-0 left-0 z-40 w-72 bg-slate-50 dark:bg-slate-950 overflow-y-auto border-r border-slate-200 dark:border-slate-800 transition-transform duration-300 ease-in-out flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+    <aside className={`fixed inset-y-0 left-0 z-40 w-72 bg-surface overflow-y-auto border-r border-outline-variant transition-transform duration-300 ease-in-out flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
       {/* Header */}
-      <div className="p-6 flex items-center gap-4 border-b border-slate-200 dark:border-slate-800">
-        <div className="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center font-headline-md font-bold text-sm">
+      <div className="p-6 flex items-center gap-4 border-b border-outline-variant">
+        <div className="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center font-semibold text-sm">
           T
         </div>
         <div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">Thailand GDP</h1>
-          <p className="font-manrope text-[11px] font-semibold tracking-wide uppercase text-slate-500">Post-Ops Analysis</p>
+          <h1 className="text-xl font-semibold text-on-surface tracking-tight">Thailand GDP</h1>
+          <p className="text-[11px] font-medium tracking-[-0.01em] text-on-surface-variant">Post-Ops Analysis</p>
         </div>
       </div>
 
