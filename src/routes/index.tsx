@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { YearMonthSelector } from '../components/YearMonthSelector'
+import FlightGlobe from '../components/FlightGlobe'
 import { MonthlyDelayChart } from '../components/charts/MonthlyDelayChart'
 import { CTOTLeadTimeCharts } from '../components/charts/CTOTLeadTimeCharts'
 import { CTOTComplianceCharts } from '../components/charts/CTOTComplianceCharts'
@@ -59,6 +60,9 @@ function OverallImpactCompliance() {
       <div className="flex flex-col gap-2 mb-2">
         <h2 className="text-2xl font-bold text-on-background tracking-tight">Overall Impact and Compliance</h2>
       </div>
+
+      {/* Flight network hero — interactive 3D globe of the day's traffic */}
+      <FlightGlobe height="60vh" />
 
       {/* ATFM dashboard overview */}
       <div className="border-l-4 border-secondary bg-secondary-container/30 rounded-r px-4 py-3 flex items-start gap-3">

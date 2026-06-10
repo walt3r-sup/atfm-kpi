@@ -3,8 +3,11 @@ import { useSidebar } from './SidebarContext'
 
 export default function Sidebar() {
   const { isOpen } = useSidebar()
-  const inactiveClass = "group flex items-center px-3 py-2 cursor-pointer text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-200 rounded-md text-[13px] font-medium tracking-[-0.01em]"
-  const activeClass = "group flex items-center px-3 py-2 cursor-pointer bg-primary text-on-primary transition-colors duration-200 rounded-md text-[13px] font-semibold tracking-[-0.01em]"
+  // Structural classes only — kept free of color/weight so the active and
+  // inactive variants below never collide (activeProps is appended, not swapped).
+  const linkBase = "group flex items-center px-3 py-2 cursor-pointer rounded-md text-[13px] tracking-[-0.01em] transition-colors duration-200"
+  const inactiveOn = "text-on-surface-variant font-medium hover:text-on-surface hover:bg-surface-container-high"
+  const activeOn = "bg-primary text-on-primary font-semibold"
 
   return (
     <aside className={`fixed inset-y-0 left-0 z-40 w-72 bg-surface overflow-y-auto border-r border-outline-variant transition-transform duration-300 ease-in-out flex flex-col ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
@@ -21,63 +24,63 @@ export default function Sidebar() {
 
       {/* Main Navigation */}
       <div className="flex-1 py-4 flex flex-col gap-1 px-2">
-        <Link to="/" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>dashboard</span>
           Overall Impact & Compliance
         </Link>
-        <Link to="/atfm-delay-impact-by-location" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/atfm-delay-impact-by-location" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">location_on</span>
           ATFM Delay Impact by Location
         </Link>
-        <Link to="/atfm-delay-impact-by-cause" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/atfm-delay-impact-by-cause" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">warning</span>
           ATFM Delay Impact by Cause
         </Link>
-        <Link to="/compliance-comparison" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/compliance-comparison" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">compare_arrows</span>
           Compliance Comparison
         </Link>
-        <Link to="/gdp-sector-analysis" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/gdp-sector-analysis" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">segment</span>
           GDP Sector
         </Link>
-        <Link to="/gdp-airport-insights" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/gdp-airport-insights" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">local_airport</span>
           GDP Airport
         </Link>
-        <Link to="/gdp-waypoint-analysis" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/gdp-waypoint-analysis" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">pin_drop</span>
           GDP Waypoint
         </Link>
-        <Link to="/location-specific-stats" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/location-specific-stats" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">bar_chart</span>
           Location-Specific Stats
         </Link>
-        <Link to="/airborne-delay-estimates" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/airborne-delay-estimates" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">flight_takeoff</span>
           Airborne Delay Estimates
         </Link>
-        <Link to="/ctot-revision-analysis" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/ctot-revision-analysis" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">update</span>
           CTOT Revision Analysis
         </Link>
-        <Link to="/departure-airport-dashboard" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/departure-airport-dashboard" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">flight_land</span>
           Departure Airport Dashboard
         </Link>
-        <Link to="/compliance-window-test" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/compliance-window-test" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">rule</span>
           Compliance Window Test
         </Link>
-        <Link to="/domestic-compliance" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/domestic-compliance" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">home</span>
           Domestic Compliance
         </Link>
-        <Link to="/fpl-lead-time" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/fpl-lead-time" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">timer</span>
           FPL Lead Time
         </Link>
-        <Link to="/program-specific-analysis" className={inactiveClass} activeProps={{ className: activeClass }}>
+        <Link to="/program-specific-analysis" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">analytics</span>
           Program-Specific Analysis
         </Link>
