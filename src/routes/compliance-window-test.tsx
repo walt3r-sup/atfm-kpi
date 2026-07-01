@@ -1,3 +1,4 @@
+import { PageOverview } from '../components/PageOverview'
 import { useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -135,6 +136,12 @@ function ComplianceWindowTest() {
           </div>
         </div>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview tip>
+          Adjust the window to see how the compliant / early / late split shifts — wider windows forgive more deviation.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

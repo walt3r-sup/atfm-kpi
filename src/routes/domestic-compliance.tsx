@@ -5,6 +5,7 @@ import { YearMonthSelector } from '../components/YearMonthSelector'
 import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { MultiMetricBars, type MetricColumn } from '../components/charts/MultiMetricBars'
 import { getDomesticComplianceData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/domestic-compliance')({
   component: DomesticCompliance,
@@ -48,6 +49,12 @@ function DomesticCompliance() {
           />
         </div>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview tip>
+          Scoped to flights with long CTOT lead time, where there was genuine room to comply.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

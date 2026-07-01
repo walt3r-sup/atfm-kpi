@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"5e82ebb8d4f449da915e4b1b5ade2f9d","collectionName":"gdp_airport","type":"collection"}

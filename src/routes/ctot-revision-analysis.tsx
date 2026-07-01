@@ -6,6 +6,7 @@ import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { GroupedBarChart, type GroupedBarSeries } from '../components/charts/GroupedBarChart'
 import { HorizontalBarList } from '../components/charts/HorizontalBarList'
 import { getCTOTRevisionData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/ctot-revision-analysis')({
   component: CTOTRevisionAnalysis,
@@ -52,6 +53,12 @@ function CTOTRevisionAnalysis() {
           />
         </div>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview tip>
+          Frequent CTOT revisions signal an unstable plan — watch for flights revised many times before departure.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

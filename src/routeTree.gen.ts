@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProgramSpecificAnalysisRouteImport } from './routes/program-specific-analysis'
 import { Route as OverallImpactRouteImport } from './routes/overall-impact'
 import { Route as LocationSpecificStatsRouteImport } from './routes/location-specific-stats'
+import { Route as HoldingRateRouteImport } from './routes/holding-rate'
 import { Route as GdpWaypointAnalysisRouteImport } from './routes/gdp-waypoint-analysis'
 import { Route as GdpSectorAnalysisRouteImport } from './routes/gdp-sector-analysis'
 import { Route as GdpAirportInsightsRouteImport } from './routes/gdp-airport-insights'
@@ -40,6 +41,11 @@ const OverallImpactRoute = OverallImpactRouteImport.update({
 const LocationSpecificStatsRoute = LocationSpecificStatsRouteImport.update({
   id: '/location-specific-stats',
   path: '/location-specific-stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HoldingRateRoute = HoldingRateRouteImport.update({
+  id: '/holding-rate',
+  path: '/holding-rate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GdpWaypointAnalysisRoute = GdpWaypointAnalysisRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/gdp-airport-insights': typeof GdpAirportInsightsRoute
   '/gdp-sector-analysis': typeof GdpSectorAnalysisRoute
   '/gdp-waypoint-analysis': typeof GdpWaypointAnalysisRoute
+  '/holding-rate': typeof HoldingRateRoute
   '/location-specific-stats': typeof LocationSpecificStatsRoute
   '/overall-impact': typeof OverallImpactRoute
   '/program-specific-analysis': typeof ProgramSpecificAnalysisRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/gdp-airport-insights': typeof GdpAirportInsightsRoute
   '/gdp-sector-analysis': typeof GdpSectorAnalysisRoute
   '/gdp-waypoint-analysis': typeof GdpWaypointAnalysisRoute
+  '/holding-rate': typeof HoldingRateRoute
   '/location-specific-stats': typeof LocationSpecificStatsRoute
   '/overall-impact': typeof OverallImpactRoute
   '/program-specific-analysis': typeof ProgramSpecificAnalysisRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/gdp-airport-insights': typeof GdpAirportInsightsRoute
   '/gdp-sector-analysis': typeof GdpSectorAnalysisRoute
   '/gdp-waypoint-analysis': typeof GdpWaypointAnalysisRoute
+  '/holding-rate': typeof HoldingRateRoute
   '/location-specific-stats': typeof LocationSpecificStatsRoute
   '/overall-impact': typeof OverallImpactRoute
   '/program-specific-analysis': typeof ProgramSpecificAnalysisRoute
@@ -190,6 +199,7 @@ export interface FileRouteTypes {
     | '/gdp-airport-insights'
     | '/gdp-sector-analysis'
     | '/gdp-waypoint-analysis'
+    | '/holding-rate'
     | '/location-specific-stats'
     | '/overall-impact'
     | '/program-specific-analysis'
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/gdp-airport-insights'
     | '/gdp-sector-analysis'
     | '/gdp-waypoint-analysis'
+    | '/holding-rate'
     | '/location-specific-stats'
     | '/overall-impact'
     | '/program-specific-analysis'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/gdp-airport-insights'
     | '/gdp-sector-analysis'
     | '/gdp-waypoint-analysis'
+    | '/holding-rate'
     | '/location-specific-stats'
     | '/overall-impact'
     | '/program-specific-analysis'
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   GdpAirportInsightsRoute: typeof GdpAirportInsightsRoute
   GdpSectorAnalysisRoute: typeof GdpSectorAnalysisRoute
   GdpWaypointAnalysisRoute: typeof GdpWaypointAnalysisRoute
+  HoldingRateRoute: typeof HoldingRateRoute
   LocationSpecificStatsRoute: typeof LocationSpecificStatsRoute
   OverallImpactRoute: typeof OverallImpactRoute
   ProgramSpecificAnalysisRoute: typeof ProgramSpecificAnalysisRoute
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/location-specific-stats'
       fullPath: '/location-specific-stats'
       preLoaderRoute: typeof LocationSpecificStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/holding-rate': {
+      id: '/holding-rate'
+      path: '/holding-rate'
+      fullPath: '/holding-rate'
+      preLoaderRoute: typeof HoldingRateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gdp-waypoint-analysis': {
@@ -392,6 +412,7 @@ const rootRouteChildren: RootRouteChildren = {
   GdpAirportInsightsRoute: GdpAirportInsightsRoute,
   GdpSectorAnalysisRoute: GdpSectorAnalysisRoute,
   GdpWaypointAnalysisRoute: GdpWaypointAnalysisRoute,
+  HoldingRateRoute: HoldingRateRoute,
   LocationSpecificStatsRoute: LocationSpecificStatsRoute,
   OverallImpactRoute: OverallImpactRoute,
   ProgramSpecificAnalysisRoute: ProgramSpecificAnalysisRoute,

@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"92ca835af60447b8b9139b5f3889608f","collectionName":"holding_metric_202501","type":"collection"}

@@ -5,6 +5,7 @@ import { YearMonthSelector } from '../components/YearMonthSelector'
 import { MultiMetricBars, type MetricColumn } from '../components/charts/MultiMetricBars'
 import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { getATFMByCauseData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/atfm-delay-impact-by-cause')({
   component: ATFMDelayImpactByCause,
@@ -40,6 +41,12 @@ function ATFMDelayImpactByCause() {
           Breakdown of ATFM delay impact grouped by regulation cause code.
         </p>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview tip>
+          Reading it: delay is grouped by the regulation cause, so you can see which causes drove the most minutes.
+        </PageOverview>
+      </div>
 
       <div className="bg-surface-container-lowest border border-error/30 rounded p-4 mb-lg">
         <YearMonthSelector

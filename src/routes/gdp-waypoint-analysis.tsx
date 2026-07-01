@@ -8,6 +8,7 @@ import { Treemap } from '../components/charts/Treemap'
 import { ComplianceDonut } from '../components/charts/ComplianceDonut'
 import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { getGDPWaypointData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/gdp-waypoint-analysis')({
   component: GDPWaypointAnalysis,
@@ -45,6 +46,12 @@ function GDPWaypointAnalysis() {
           />
         </div>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview title="GDP — Waypoint Analysis">
+          Waypoint-level view of Ground Delay Programs: single-point constraints and the flows funnelled through them.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

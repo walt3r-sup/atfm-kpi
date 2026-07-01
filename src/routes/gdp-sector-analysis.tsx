@@ -8,6 +8,7 @@ import { Treemap } from '../components/charts/Treemap'
 import { ComplianceDonut } from '../components/charts/ComplianceDonut'
 import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { getGDPSectorData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/gdp-sector-analysis')({
   component: GDPSectorAnalysis,
@@ -45,6 +46,12 @@ function GDPSectorAnalysis() {
           />
         </div>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview title="GDP — Sector Analysis">
+          Sector-level view of Ground Delay Programs: how en-route sector regulations metered traffic and where delay built up.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

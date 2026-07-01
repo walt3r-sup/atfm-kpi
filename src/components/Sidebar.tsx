@@ -88,6 +88,10 @@ export default function Sidebar() {
           <span className="material-symbols-outlined mr-3 text-lg">analytics</span>
           Program-Specific Analysis
         </Link>
+        <Link to="/holding-rate" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
+          <span className="material-symbols-outlined mr-3 text-lg">trending_down</span>
+          Holding Rate — Climb &amp; Descent
+        </Link>
       </div>
     </aside>
   )

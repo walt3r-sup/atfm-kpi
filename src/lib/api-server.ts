@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { MongoClient } from 'mongodb'
 
-const uri = "mongodb://localhost:27017"
+const uri = process.env.MONGO_URI ?? "mongodb://localhost:27017"
 
 export const getOverallImpactData = createServerFn({ method: 'GET' })
   .inputValidator((input: { year: string; fromMonth: string; toMonth: string }) => input)
@@ -871,6 +871,283 @@ export const getATFMByCauseData = createServerFn({ method: 'GET' })
       return { byCause: aggregateMultiMetric(docs.map(d => d.byCause)) }
     } catch (error) {
       console.error('Error fetching atfm_by_cause from MongoDB:', error)
+      throw error
+    } finally {
+      await client.close()
+    }
+  })
+
+// ── Continuous Climb / Descent (CCO/CDO) vertical-flight efficiency ──────────
+// Raw per-flight metrics live in vfe_db, one collection per month per phase:
+//   cco_metric_{YYYYMM}  → climb phase  (is_continuous_climb,  dep is the airport of interest)
+//   cdo_metric_{YYYYMM}  → descent phase (is_continuous_descent, dest is the airport of interest)
+// Each doc carries total_level_time (seconds spent in level flight during the
+// climb/descent), total_level_distance, level_segments_count and cruise_level.
+// We aggregate in-database via $facet so the 10k–17k rows/month never leave Mongo.
+
+type VfePhaseKey = 'climb' | 'descent'
+
+// Histogram bucket keys mirror the $bucket lower-boundaries produced by
+// backend/process_holding.py (boundaries [0,1,60,120,240,480], default 'over').
+const LEVEL_TIME_BINS: Array<{ key: string; label: string }> = [
+  { key: '0', label: '0s' },
+  { key: '1', label: '1–60s' },
+  { key: '60', label: '1–2m' },
+  { key: '120', label: '2–4m' },
+  { key: '240', label: '4–8m' },
+  { key: 'over', label: '8m+' },
+]
+
+// Cruise-altitude bands (feet); keys mirror the $bucket lower-boundaries in
+// backend/process_holding.py (boundaries [0,10000,20000,30000,36000,100000]).
+const CRUISE_BINS: Array<{ key: string; label: string }> = [
+  { key: '0', label: '<FL100' },
+  { key: '10000', label: 'FL100–200' },
+  { key: '20000', label: 'FL200–300' },
+  { key: '30000', label: 'FL300–360' },
+  { key: '36000', label: 'FL360+' },
+]
+
+interface VfePhaseAcc {
+  total: number
+  continuous: number
+  over240: number
+  sumLevelTime: number
+  sumLevelDist: number
+  sumSeg: number
+  hist: Map<string, number>
+  airports: Map<string, number>
+  cruise: Map<string, { flights: number; over240: number }>
+  monthly: Array<{ month: string; total: number; over240: number; continuous: number }>
+}
+
+function emptyPhaseAcc(): VfePhaseAcc {
+  return {
+    total: 0, continuous: 0, over240: 0,
+    sumLevelTime: 0, sumLevelDist: 0, sumSeg: 0,
+    hist: new Map(), airports: new Map(), cruise: new Map(), monthly: [],
+  }
+}
+
+export const getVerticalEfficiencyData = createServerFn({ method: 'GET' })
+  .inputValidator((input: { year: string; fromMonth: string; toMonth: string }) => input)
+  .handler(async ({ data: { year, fromMonth, toMonth } }) => {
+    const client = new MongoClient(uri)
+    try {
+      await client.connect()
+      const db = client.db('atfm_kpi')
+
+      const months: string[] = []
+      for (let m = Number(fromMonth); m <= Number(toMonth); m++) {
+        months.push(String(m).padStart(2, '0'))
+      }
+
+      const acc: Record<VfePhaseKey, VfePhaseAcc> = {
+        climb: emptyPhaseAcc(),
+        descent: emptyPhaseAcc(),
+      }
+      const monthsCovered: Record<VfePhaseKey, string[]> = { climb: [], descent: [] }
+
+      // Read precomputed monthly metric docs (holding_metric_{YYYYMM}, produced
+      // by backend/process_holding.py) and merge across the requested range.
+      for (const mm of months) {
+        const doc = await db.collection(`holding_metric_${year}${mm}`).findOne({})
+        const phases = doc?.phases as
+          | Record<VfePhaseKey, {
+              summary: {
+                total: number
+                continuous: number
+                over240: number
+                sumLevelTime: number
+                sumLevelDist: number
+                sumSeg: number
+              }
+              hist?: Record<string, number>
+              airports?: Array<{ code: string; count: number }>
+              cruise?: Record<string, { flights: number; over240: number }>
+            }>
+          | undefined
+        if (!phases) continue
+
+        for (const key of ['climb', 'descent'] as VfePhaseKey[]) {
+          const ph = phases[key]
+          if (!ph?.summary || ph.summary.total === 0) continue
+          const a = acc[key]
+          monthsCovered[key].push(mm)
+          a.total += ph.summary.total
+          a.continuous += ph.summary.continuous
+          a.over240 += ph.summary.over240
+          a.sumLevelTime += ph.summary.sumLevelTime
+          a.sumLevelDist += ph.summary.sumLevelDist
+          a.sumSeg += ph.summary.sumSeg
+
+          for (const [k, count] of Object.entries(ph.hist ?? {})) {
+            a.hist.set(k, (a.hist.get(k) ?? 0) + count)
+          }
+          for (const ap of ph.airports ?? []) {
+            a.airports.set(ap.code, (a.airports.get(ap.code) ?? 0) + ap.count)
+          }
+          for (const [k, v] of Object.entries(ph.cruise ?? {})) {
+            const cur = a.cruise.get(k) ?? { flights: 0, over240: 0 }
+            cur.flights += v.flights
+            cur.over240 += v.over240
+            a.cruise.set(k, cur)
+          }
+          a.monthly.push({
+            month: mm,
+            total: ph.summary.total,
+            over240: ph.summary.over240,
+            continuous: ph.summary.continuous,
+          })
+        }
+      }
+
+      const pct = (n: number, d: number) => (d > 0 ? +((n / d) * 100).toFixed(1) : 0)
+
+      const phaseSummary = (a: VfePhaseAcc) => ({
+        hasData: a.total > 0,
+        total: a.total,
+        continuous: a.continuous,
+        holding: Math.max(a.total - a.continuous, 0),
+        over240: a.over240,
+        minorLevelOff: Math.max(a.total - a.continuous - a.over240, 0),
+        continuousPct: pct(a.continuous, a.total),
+        holdingPct: pct(Math.max(a.total - a.continuous, 0), a.total),
+        over240Pct: pct(a.over240, a.total),
+        avgLevelTime: a.total > 0 ? Math.round(a.sumLevelTime / a.total) : 0,
+        totalLevelTimeHours: +(a.sumLevelTime / 3600).toFixed(1),
+        avgLevelDist: a.total > 0 ? +(a.sumLevelDist / a.total).toFixed(2) : 0,
+        totalLevelDist: Math.round(a.sumLevelDist),
+        avgSegments: a.total > 0 ? +(a.sumSeg / a.total).toFixed(2) : 0,
+      })
+
+      const climb = phaseSummary(acc.climb)
+      const descent = phaseSummary(acc.descent)
+
+      // Level-time distribution (climb vs descent), one row per bucket
+      const histogram = LEVEL_TIME_BINS.map(b => ({
+        x: b.label,
+        values: {
+          climb: acc.climb.hist.get(b.key) ?? 0,
+          descent: acc.descent.hist.get(b.key) ?? 0,
+        },
+      }))
+
+      // Excessive-level-flight rate (%) by cruise band, climb vs descent
+      const cruiseBands = CRUISE_BINS.map(b => {
+        const c = acc.climb.cruise.get(b.key)
+        const d = acc.descent.cruise.get(b.key)
+        return {
+          x: b.label,
+          values: {
+            climb: c ? pct(c.over240, c.flights) : 0,
+            descent: d ? pct(d.over240, d.flights) : 0,
+          },
+        }
+      })
+
+      const toAirportBars = (map: Map<string, number>, over240Total: number) =>
+        Array.from(map.entries())
+          .sort((x, y) => y[1] - x[1])
+          .slice(0, 10)
+          .map(([label, count]) => ({
+            label,
+            count,
+            percent: over240Total > 0 ? +((count / over240Total) * 100).toFixed(1) : 0,
+          }))
+
+      // Monthly trend keyed by month label, merged across phases
+      const monthMap = new Map<string, { climbOver240: number; descentOver240: number }>()
+      acc.climb.monthly.forEach(r => {
+        const idx = parseInt(r.month, 10) - 1
+        const x = `${MONTH_LABELS[idx] ?? r.month} ${year.slice(2)}`
+        const cur = monthMap.get(x) ?? { climbOver240: 0, descentOver240: 0 }
+        cur.climbOver240 += r.over240
+        monthMap.set(x, cur)
+      })
+      acc.descent.monthly.forEach(r => {
+        const idx = parseInt(r.month, 10) - 1
+        const x = `${MONTH_LABELS[idx] ?? r.month} ${year.slice(2)}`
+        const cur = monthMap.get(x) ?? { climbOver240: 0, descentOver240: 0 }
+        cur.descentOver240 += r.over240
+        monthMap.set(x, cur)
+      })
+      const monthly = Array.from(monthMap.entries()).map(([x, v]) => ({
+        x,
+        values: { climb: v.climbOver240, descent: v.descentOver240 },
+      }))
+
+      const combinedOver240 = climb.over240 + descent.over240
+      const combinedTotal = climb.total + descent.total
+
+      return {
+        hasData: combinedTotal > 0,
+        monthsCovered,
+        combined: {
+          over240: combinedOver240,
+          totalFlights: combinedTotal,
+          over240Pct: pct(combinedOver240, combinedTotal),
+        },
+        phases: { climb, descent },
+        histogram,
+        cruiseBands,
+        monthly,
+        topAirportsClimb: toAirportBars(acc.climb.airports, climb.over240),
+        topAirportsDescent: toAirportBars(acc.descent.airports, descent.over240),
+      }
+    } catch (error) {
+      console.error('Error fetching vertical efficiency from MongoDB:', error)
+      throw error
+    } finally {
+      await client.close()
+    }
+  })
+
+// ── Holding locations (for the geographic heatmap) ──────────────────────────
+// Reads precomputed per-flight holding points from the monthly
+// holding_rate_{YYYYMM} collections (produced by backend/process_holding.py).
+// Each doc is one flight with > 4 min total level-off; `location` is the GeoJSON
+// midpoint of the track positions just before & after the level-off span, and
+// `holding_minutes` is the weight.
+
+export interface HoldingLocation {
+  /** [longitude, latitude] */
+  coordinates: [number, number]
+  /** total holding minutes for the flight — drives heatmap intensity */
+  weight: number
+  phase: 'climb' | 'descent'
+}
+
+export const getHoldingLocations = createServerFn({ method: 'GET' })
+  .inputValidator((input: { year: string; fromMonth: string; toMonth: string }) => input)
+  .handler(async ({ data: { year, fromMonth, toMonth } }) => {
+    const client = new MongoClient(uri)
+    try {
+      await client.connect()
+      const db = client.db('atfm_kpi')
+
+      const points: HoldingLocation[] = []
+      for (let m = Number(fromMonth); m <= Number(toMonth); m++) {
+        const yyyymm = `${year}${String(m).padStart(2, '0')}`
+        const docs = await db
+          .collection(`holding_rate_${yyyymm}`)
+          .find(
+            {},
+            { projection: { _id: 0, 'location.coordinates': 1, holding_minutes: 1, phase: 1 } },
+          )
+          .toArray()
+        for (const d of docs) {
+          points.push({
+            coordinates: d.location.coordinates as [number, number],
+            weight: d.holding_minutes,
+            phase: d.phase,
+          })
+        }
+      }
+
+      return { hasData: points.length > 0, count: points.length, points }
+    } catch (error) {
+      console.error('Error fetching holding locations from MongoDB:', error)
       throw error
     } finally {
       await client.close()

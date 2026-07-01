@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"08d0533744f6456a9c9606da7e671cd3","collectionName":"gdp_waypoint","type":"collection"}

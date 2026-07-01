@@ -1,8 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import Sidebar from '../components/Sidebar'
 import TopBar from '../components/TopBar'
-import MobileNav from '../components/MobileNav'
-import Footer from '../components/Footer'
 import { SidebarProvider, useSidebar } from '../components/SidebarContext'
 
 import appCss from '../styles.css?url'
@@ -53,7 +51,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <SidebarProvider>
             <Sidebar />
             <MainContent>{children}</MainContent>
-            <MobileNav />
           </SidebarProvider>
         </QueryClientProvider>
         <Scripts />
@@ -71,7 +68,6 @@ function MainContent({ children }: { children: React.ReactNode }) {
         <div className="flex-1">
           {children}
         </div>
-        <Footer />
       </main>
     </div>
   )

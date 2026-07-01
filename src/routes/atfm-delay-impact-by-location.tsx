@@ -5,6 +5,7 @@ import { YearMonthSelector } from '../components/YearMonthSelector'
 import { MultiMetricBars, type MetricColumn } from '../components/charts/MultiMetricBars'
 import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { getATFMByLocationData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/atfm-delay-impact-by-location')({
   component: ATFMDelayImpactByLocation,
@@ -40,6 +41,12 @@ function ATFMDelayImpactByLocation() {
           Detailed analysis of operational impact distributed across constrained locations and airline operators.
         </p>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview tip>
+          Reading it: taller bars are the locations that absorbed more ATFM delay in the selected window.
+        </PageOverview>
+      </div>
 
       <div className="bg-surface-container-lowest border border-error/30 rounded p-4 mb-lg">
         <YearMonthSelector

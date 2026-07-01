@@ -1,3 +1,4 @@
+import { PageOverview } from '../components/PageOverview'
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -141,6 +142,12 @@ function ProgramSpecificAnalysis() {
           </div>
         </div>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview tip>
+          Drill into a single ATFM program to inspect its flights, slots, and compliance performance.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

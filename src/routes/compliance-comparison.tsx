@@ -5,6 +5,7 @@ import { YearMonthSelector } from '../components/YearMonthSelector'
 import { MultiMetricBars, type MetricColumn } from '../components/charts/MultiMetricBars'
 import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { getComplianceComparisonData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/compliance-comparison')({
   component: ComplianceComparison,
@@ -52,6 +53,12 @@ function ComplianceComparison() {
           subtitle="(Based on flights with long CTOT delivery lead time) — hover a row to highlight"
         />
       </header>
+
+      <div className="mb-lg">
+        <PageOverview title="Compliance Comparison">
+          Side-by-side CTOT compliance across locations and periods — see who flies their slots tightest and where late departures cluster.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

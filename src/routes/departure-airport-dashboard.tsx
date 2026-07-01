@@ -6,6 +6,7 @@ import { ChartSectionHeader } from '../components/ChartSectionHeader'
 import { StackedBarChart, type StackedBarSeries } from '../components/charts/StackedBarChart'
 import { Treemap } from '../components/charts/Treemap'
 import { getDepartureAirportData } from '../lib/api-server'
+import { PageOverview } from '../components/PageOverview'
 
 export const Route = createFileRoute('/departure-airport-dashboard')({
   component: DepartureAirportDashboard,
@@ -54,6 +55,12 @@ function DepartureAirportDashboard() {
           />
         </div>
       </header>
+
+      <div className="mb-lg">
+        <PageOverview tip>
+          Per departure-airport impact and compliance — sort to find the airports under the most ATFM pressure.
+        </PageOverview>
+      </div>
 
       {error && (
         <div className="bg-error-container text-on-error-container border border-error/40 rounded p-4 mb-4">

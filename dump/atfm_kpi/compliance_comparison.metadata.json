@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"c1daeb9c4cc34edd9e659f7bf253fe37","collectionName":"compliance_comparison","type":"collection"}
