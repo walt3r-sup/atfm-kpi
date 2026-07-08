@@ -68,6 +68,10 @@ export default function Sidebar() {
           <span className="material-symbols-outlined mr-3 text-lg">update</span>
           CTOT Revision Analysis
         </Link>
+        <Link to="/ctot-revision-requests" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
+          <span className="material-symbols-outlined mr-3 text-lg">published_with_changes</span>
+          CTOT Revision Requests
+        </Link>
         <Link to="/departure-airport-dashboard" className={linkBase} inactiveProps={{ className: inactiveOn }} activeProps={{ className: activeOn }}>
           <span className="material-symbols-outlined mr-3 text-lg">flight_land</span>
           Departure Airport Dashboard

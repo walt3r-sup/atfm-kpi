@@ -28,6 +28,9 @@ interface Props {
    *  width/height aspect ratio. Recomputes the d3 layout to the measured size
    *  (no distortion). The parent must have a definite height. */
   fill?: boolean
+  /** Cap the number of x-axis labels; when the category count exceeds this, only
+   *  every Nth label is drawn (bars are unaffected). Default: show all. */
+  maxXLabels?: number
 }
 
 const MARGIN = { top: 20, right: 60, bottom: 36, left: 56 }
@@ -43,7 +46,9 @@ export function StackedBarChart({
   lineColor = "#176778",
   lineFormat = (v) => v.toLocaleString(),
   fill = false,
+  maxXLabels,
 }: Props) {
+  const labelEvery = maxXLabels && data.length > maxXLabels ? Math.ceil(data.length / maxXLabels) : 1
   const [hoveredX, setHoveredX] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const [measured, setMeasured] = useState<{ w: number; h: number } | null>(null)
@@ -194,18 +199,20 @@ export function StackedBarChart({
         )}
 
         {/* X labels */}
-        {data.map(d => (
-          <text
-            key={d.x}
-            x={(xScale(d.x) ?? 0) + xScale.bandwidth() / 2}
-            y={innerH + 16}
-            textAnchor="middle"
-            fontSize={11}
-            fill="var(--color-on-surface-variant)"
-          >
-            {d.x}
-          </text>
-        ))}
+        {data.map((d, i) =>
+          i % labelEvery === 0 ? (
+            <text
+              key={d.x}
+              x={(xScale(d.x) ?? 0) + xScale.bandwidth() / 2}
+              y={innerH + 16}
+              textAnchor="middle"
+              fontSize={11}
+              fill="var(--color-on-surface-variant)"
+            >
+              {d.x}
+            </text>
+          ) : null,
+        )}
 
         {/* Y label */}
         {yLabel && (

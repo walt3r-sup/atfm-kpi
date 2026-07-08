@@ -19,6 +19,7 @@ import { Route as GdpAirportInsightsRouteImport } from './routes/gdp-airport-ins
 import { Route as FplLeadTimeRouteImport } from './routes/fpl-lead-time'
 import { Route as DomesticComplianceRouteImport } from './routes/domestic-compliance'
 import { Route as DepartureAirportDashboardRouteImport } from './routes/departure-airport-dashboard'
+import { Route as CtotRevisionRequestsRouteImport } from './routes/ctot-revision-requests'
 import { Route as CtotRevisionAnalysisRouteImport } from './routes/ctot-revision-analysis'
 import { Route as ComplianceWindowTestRouteImport } from './routes/compliance-window-test'
 import { Route as ComplianceComparisonRouteImport } from './routes/compliance-comparison'
@@ -79,6 +80,11 @@ const DepartureAirportDashboardRoute =
     path: '/departure-airport-dashboard',
     getParentRoute: () => rootRouteImport,
   } as any)
+const CtotRevisionRequestsRoute = CtotRevisionRequestsRouteImport.update({
+  id: '/ctot-revision-requests',
+  path: '/ctot-revision-requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CtotRevisionAnalysisRoute = CtotRevisionAnalysisRouteImport.update({
   id: '/ctot-revision-analysis',
   path: '/ctot-revision-analysis',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/compliance-comparison': typeof ComplianceComparisonRoute
   '/compliance-window-test': typeof ComplianceWindowTestRoute
   '/ctot-revision-analysis': typeof CtotRevisionAnalysisRoute
+  '/ctot-revision-requests': typeof CtotRevisionRequestsRoute
   '/departure-airport-dashboard': typeof DepartureAirportDashboardRoute
   '/domestic-compliance': typeof DomesticComplianceRoute
   '/fpl-lead-time': typeof FplLeadTimeRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/compliance-comparison': typeof ComplianceComparisonRoute
   '/compliance-window-test': typeof ComplianceWindowTestRoute
   '/ctot-revision-analysis': typeof CtotRevisionAnalysisRoute
+  '/ctot-revision-requests': typeof CtotRevisionRequestsRoute
   '/departure-airport-dashboard': typeof DepartureAirportDashboardRoute
   '/domestic-compliance': typeof DomesticComplianceRoute
   '/fpl-lead-time': typeof FplLeadTimeRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/compliance-comparison': typeof ComplianceComparisonRoute
   '/compliance-window-test': typeof ComplianceWindowTestRoute
   '/ctot-revision-analysis': typeof CtotRevisionAnalysisRoute
+  '/ctot-revision-requests': typeof CtotRevisionRequestsRoute
   '/departure-airport-dashboard': typeof DepartureAirportDashboardRoute
   '/domestic-compliance': typeof DomesticComplianceRoute
   '/fpl-lead-time': typeof FplLeadTimeRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/compliance-comparison'
     | '/compliance-window-test'
     | '/ctot-revision-analysis'
+    | '/ctot-revision-requests'
     | '/departure-airport-dashboard'
     | '/domestic-compliance'
     | '/fpl-lead-time'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/compliance-comparison'
     | '/compliance-window-test'
     | '/ctot-revision-analysis'
+    | '/ctot-revision-requests'
     | '/departure-airport-dashboard'
     | '/domestic-compliance'
     | '/fpl-lead-time'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/compliance-comparison'
     | '/compliance-window-test'
     | '/ctot-revision-analysis'
+    | '/ctot-revision-requests'
     | '/departure-airport-dashboard'
     | '/domestic-compliance'
     | '/fpl-lead-time'
@@ -254,6 +266,7 @@ export interface RootRouteChildren {
   ComplianceComparisonRoute: typeof ComplianceComparisonRoute
   ComplianceWindowTestRoute: typeof ComplianceWindowTestRoute
   CtotRevisionAnalysisRoute: typeof CtotRevisionAnalysisRoute
+  CtotRevisionRequestsRoute: typeof CtotRevisionRequestsRoute
   DepartureAirportDashboardRoute: typeof DepartureAirportDashboardRoute
   DomesticComplianceRoute: typeof DomesticComplianceRoute
   FplLeadTimeRoute: typeof FplLeadTimeRoute
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DepartureAirportDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ctot-revision-requests': {
+      id: '/ctot-revision-requests'
+      path: '/ctot-revision-requests'
+      fullPath: '/ctot-revision-requests'
+      preLoaderRoute: typeof CtotRevisionRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ctot-revision-analysis': {
       id: '/ctot-revision-analysis'
       path: '/ctot-revision-analysis'
@@ -406,6 +426,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComplianceComparisonRoute: ComplianceComparisonRoute,
   ComplianceWindowTestRoute: ComplianceWindowTestRoute,
   CtotRevisionAnalysisRoute: CtotRevisionAnalysisRoute,
+  CtotRevisionRequestsRoute: CtotRevisionRequestsRoute,
   DepartureAirportDashboardRoute: DepartureAirportDashboardRoute,
   DomesticComplianceRoute: DomesticComplianceRoute,
   FplLeadTimeRoute: FplLeadTimeRoute,

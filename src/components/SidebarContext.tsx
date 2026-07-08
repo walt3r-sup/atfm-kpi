@@ -7,13 +7,13 @@ interface SidebarContextType {
 }
 
 const SidebarContext = createContext<SidebarContextType>({
-  isOpen: true,
+  isOpen: false,
   toggle: () => {},
   close: () => {},
 })
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(true)
+  const [isOpen, setIsOpen] = useState(false)
 
   const toggle = useCallback(() => setIsOpen(prev => !prev), [])
   const close = useCallback(() => setIsOpen(false), [])

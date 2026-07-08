@@ -1,5 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 import { MongoClient } from 'mongodb'
+import { getAirline } from './airlines'
 
 const uri = process.env.MONGO_URI ?? "mongodb://localhost:27017"
 
@@ -852,6 +853,107 @@ export const getComplianceComparisonData = createServerFn({ method: 'GET' })
     }
   })
 
+// CTOT-compliance "race": replays cumulative per-airline compliance % across the
+// days that fall inside the selected month range, so the front-end can animate a
+// line-chart race AND show the same end-state as summary bars. Reads the daily
+// roll-up seeded by seed-compliance-race.js.
+export const getComplianceRaceData = createServerFn({ method: 'GET' })
+  .inputValidator((input: { year: string; fromMonth: string; toMonth: string; topN?: number }) => input)
+  .handler(async ({ data: { year, fromMonth, toMonth, topN = 10 } }) => {
+    const client = new MongoClient(uri)
+    try {
+      await client.connect()
+      const db = client.db('atfm_kpi')
+      const coll = db.collection('compliance_race')
+
+      // The daily docs use 'YYYY-MM-DD' string dates, so a '-01'..'-31' string
+      // window is a safe lexical bound regardless of a month's actual length.
+      const fromDate = `${year}-${fromMonth}-01`
+      const toDate = `${year}-${toMonth}-31`
+
+      const docs = await coll
+        .find({ date: { $gte: fromDate, $lte: toDate } })
+        .sort({ date: 1 })
+        .toArray()
+
+      if (docs.length === 0) {
+        throw new Error('No data found in compliance_race for the selected range')
+      }
+
+      const dates: string[] = docs.map(d => d.date)
+
+      // Rank carriers by total graded flights in the window.
+      const totals = new Map<string, number>()
+      docs.forEach(d => {
+        d.carriers.forEach((c: any) => {
+          totals.set(c.code, (totals.get(c.code) ?? 0) + (c.flights ?? 0))
+        })
+      })
+      const totalAirlines = totals.size
+      const topCodes = Array.from(totals.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, topN)
+        .map(([code]) => code)
+
+      // Accumulate each carrier's cumulative compliance % day by day. Points
+      // before a carrier's first flight are null so the line only starts once
+      // there is real data behind the percentage.
+      const running = new Map<string, { flights: number; compliant: number }>(
+        topCodes.map(code => [code, { flights: 0, compliant: 0 }]),
+      )
+      type Pt = { date: string; pct: number | null; cumFlights: number }
+      const pointsByCode = new Map<string, Pt[]>(topCodes.map(code => [code, []]))
+
+      docs.forEach(d => {
+        const perCode = new Map<string, { flights: number; compliant: number }>()
+        d.carriers.forEach((c: any) => perCode.set(c.code, c))
+        topCodes.forEach(code => {
+          const acc = running.get(code)!
+          const today = perCode.get(code)
+          if (today) {
+            acc.flights += today.flights ?? 0
+            acc.compliant += today.compliant ?? 0
+          }
+          pointsByCode.get(code)!.push({
+            date: d.date,
+            pct: acc.flights > 0 ? +((acc.compliant / acc.flights) * 100).toFixed(2) : null,
+            cumFlights: acc.flights,
+          })
+        })
+      })
+
+      const series = topCodes.map(code => {
+        const info = getAirline(code)
+        const acc = running.get(code)!
+        return {
+          code,
+          name: info.name,
+          color: info.color,
+          finalPct: acc.flights > 0 ? +((acc.compliant / acc.flights) * 100).toFixed(2) : 0,
+          totalFlights: acc.flights,
+          points: pointsByCode.get(code)!,
+        }
+      })
+
+      // Summary bars = the race's end state, ranked best-to-worst compliance.
+      // Shaped for MultiMetricBars (code, color, values).
+      const summary = series
+        .map(s => ({
+          code: s.code,
+          color: s.color,
+          values: { compliance: s.finalPct, flights: s.totalFlights },
+        }))
+        .sort((a, b) => b.values.compliance - a.values.compliance)
+
+      return { dates, series, summary, totalAirlines }
+    } catch (error) {
+      console.error('Error fetching compliance_race from MongoDB:', error)
+      throw error
+    } finally {
+      await client.close()
+    }
+  })
+
 export const getATFMByCauseData = createServerFn({ method: 'GET' })
   .inputValidator((input: { year: string; fromMonth: string; toMonth: string }) => input)
   .handler(async ({ data: { year, fromMonth, toMonth } }) => {
@@ -871,6 +973,33 @@ export const getATFMByCauseData = createServerFn({ method: 'GET' })
       return { byCause: aggregateMultiMetric(docs.map(d => d.byCause)) }
     } catch (error) {
       console.error('Error fetching atfm_by_cause from MongoDB:', error)
+      throw error
+    } finally {
+      await client.close()
+    }
+  })
+
+// CTOT Revision Request dashboard — a single pre-aggregated snapshot document
+// (seeded by seed-ctot-revision-requests.js from CTOT_Dashboard.html).
+export const getCTOTRevisionRequestsData = createServerFn({ method: 'GET' })
+  .handler(async () => {
+    const client = new MongoClient(uri)
+    try {
+      await client.connect()
+      const doc = await client
+        .db('atfm_kpi')
+        .collection('ctot_revision_requests')
+        .findOne({})
+
+      if (!doc) {
+        throw new Error('No data found in ctot_revision_requests')
+      }
+
+      const { _id, ...rest } = doc
+      void _id
+      return rest as Omit<typeof doc, '_id'>
+    } catch (error) {
+      console.error('Error fetching ctot_revision_requests from MongoDB:', error)
       throw error
     } finally {
       await client.close()

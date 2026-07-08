@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "seed": "node seed-overall-impact.js && node seed-gdp.js && node seed-atfm.js && node seed-rest.js",
-    "seed:synthetic": "node seed-mongo.js && node seed-gdp-sector.js && node seed-gdp-airport.js && node seed-gdp-waypoint.js && node seed-atfm-by-location.js && node seed-atfm-by-cause.js && node seed-compliance-comparison.js && node seed-airborne-delay.js && node seed-fpl-lead-time.js && node seed-domestic-compliance.js && node seed-ctot-revision.js && node seed-compliance-window.js && node seed-departure-airport.js && node seed-location-specific-stats.js && node seed-program-specific.js",
+    "seed:synthetic": "node seed-mongo.js && node seed-gdp-sector.js && node seed-gdp-airport.js && node seed-gdp-waypoint.js && node seed-atfm-by-location.js && node seed-atfm-by-cause.js && node seed-compliance-comparison.js && node seed-airborne-delay.js && node seed-fpl-lead-time.js && node seed-domestic-compliance.js && node seed-ctot-revision.js && node seed-compliance-window.js && node seed-departure-airport.js && node seed-location-specific-stats.js && node seed-program-specific.js && node seed-compliance-race.js && node seed-ctot-revision-requests.js",
     "start": "node server.js"
   },
   "dependencies": {
